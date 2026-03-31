@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менің атым-Тәуелсіздік - Интерактивті Кешен</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #0c0c0c;
+            --blood: #8b0000;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Playfair Display', serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%),
+                url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+        }
+
+        /* Оверлей енді фон ретінде жұмыс істейді, шертуге кедергі келтірмейді */
+        .chronicle-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.15;
+            z-index: 0;
+            animation: grain 0.8s steps(10) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-1%, -1%); }
+            30% { transform: translate(1%, 1%); }
+            50% { transform: translate(-0.5%, 0.5%); }
+            70% { transform: translate(0.5%, -0.5%); }
+        }
+
+        .gold-text {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .btn-vintage {
+            position: relative;
+            z-index: 10;
+            border: 1px solid var(--gold);
+            padding: 12px 30px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: rgba(10, 10, 10, 0.9);
+            cursor: pointer;
+        }
+
+        .btn-vintage:hover {
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 25px var(--gold);
+        }
+
+        .test-container {
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-left-width: 4px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .option-card {
+            border: 1px solid #333;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .option-card:hover {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .option-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.2);
+            box-shadow: inset 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .marquee-container {
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 1px solid var(--gold);
+            border-bottom: 1px solid var(--gold);
+            height: 45px;
+            overflow: hidden;
+            position: fixed;
+            bottom: 48px;
+            left: 0;
+            width: 100%;
+            z-index: 20;
+        }
+
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            animation: marquee 40s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .correct-ans { border-color: #22c55e !important; background: rgba(34, 197, 94, 0.2) !important; color: #22c55e !important; }
+        .incorrect-ans { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; color: #ef4444 !important; }
+
+        footer {
+            background: #000;
+            border-top: 1px solid #222;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 pb-32">
+    <div class="chronicle-overlay"></div>
+
+    <!-- Header -->
+    <header class="w-full max-w-4xl text-center mb-10 pt-10 relative z-10">
+        <h1 class="text-4xl md:text-6xl gold-text font-bold mb-2 uppercase tracking-widest">Менің атым — Тәуелсіздік</h1>
+        <p class="italic text-xl text-gray-400">Ерлан Жүніс</p>
+        <div class="h-0.5 w-48 bg-gold mx-auto mt-4 opacity-40"></div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="flex gap-6 mb-10 z-20">
+        <button onclick="showSection('test')" class="btn-vintage">Күрделі Тест</button>
+        <button onclick="showSection('game')" class="btn-vintage">Зияткерлік Ойын</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-4xl flex-grow relative z-10">
+        
+        <!-- Test Section -->
+        <section id="test-section" class="test-container p-10 hidden">
+            <div id="quiz-wrapper">
+                <div id="quiz-content" class="min-h-[300px]"></div>
+                <div id="quiz-controls" class="mt-10 flex justify-between items-center border-t border-gray-800 pt-6">
+                    <span id="quiz-progress" class="text-gold font-mono tracking-widest text-lg">01 / 20</span>
+                    <button id="next-btn" onclick="handleNext()" class="btn-vintage">Растау және Келесі</button>
+                </div>
+            </div>
+            <div id="quiz-result" class="hidden text-center py-10">
+                <h2 class="text-4xl gold-text mb-6">Нәтиже</h2>
+                <div id="score-display" class="text-7xl font-bold mb-6 text-white">0 / 20</div>
+                <div id="result-message" class="text-xl italic text-gray-400 mb-10"></div>
+                <button onclick="restartQuiz()" class="btn-vintage">Қайтадан бастау</button>
+            </div>
+        </section>
+
+        <!-- Game Section -->
+        <section id="game-section" class="hidden">
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="gold-text text-center border border-gold/30 bg-black/40 p-3 text-sm">Символдар</div>
+                <div class="gold-text text-center border border-gold/30 bg-black/40 p-3 text-sm">Тарихи астар</div>
+                <div class="gold-text text-center border border-gold/30 bg-black/40 p-3 text-sm">Ана бейнесі</div>
+                <div class="gold-text text-center border border-gold/30 bg-black/40 p-3 text-sm">Тәуелсіздік</div>
+            </div>
+            <div id="game-grid" class="grid grid-cols-4 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Ticker -->
+    <div class="marquee-container">
+        <div class="marquee-content gold-text italic py-2 text-lg">
+            <span>&nbsp;&nbsp;✦ Тәуелсіздік – мен, ол – менің асқақ аңызым &nbsp;&nbsp; ✦ Алып мүсіндер қирағанын көрдім, сұлаған жаудай жебеден &nbsp;&nbsp; ✦ Құлыным, сенің тарихың басқа &nbsp;&nbsp; ✦ Тәуелсіздік – менің тегім, ұлдарыма оны дарыттым &nbsp;&nbsp; ✦ Сахнаға шықты жас өмір! &nbsp;&nbsp; ✦ Темір бұғаулар тозғасын, Империяның көз жасын көрдім... &nbsp;&nbsp;</span>
+            <span>&nbsp;&nbsp;✦ Тәуелсіздік – мен, ол – менің асқақ аңызым &nbsp;&nbsp; ✦ Алып мүсіндер қирағанын көрдім, сұлаған жаудай жебеден &nbsp;&nbsp; ✦ Құлыным, сенің тарихың басқа &nbsp;&nbsp; ✦ Тәуелсіздік – менің тегім, ұлдарыма оны дарыттым &nbsp;&nbsp; ✦ Сахнаға шықты жас өмір! &nbsp;&nbsp; ✦ Темір бұғаулар тозғасын, Империяның көз жасын көрдім... &nbsp;&nbsp;</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 text-gray-500 text-xs text-center uppercase tracking-[0.3em]">
+        2026 жыл. Қазақ әдебиеті пәнінен интерактивті кешен.
+    </footer>
+
+    <!-- Game Modal -->
+    <div id="game-modal" class="fixed inset-0 bg-black/95 hidden z-[100] flex items-center justify-center p-6">
+        <div class="max-w-2xl w-full border border-gold p-10 bg-[#0a0a0a] shadow-2xl relative">
+            <button onclick="closeGameModal()" class="absolute top-4 right-6 text-4xl text-gold hover:text-white transition-colors">&times;</button>
+            <div id="modal-content" class="text-center">
+                <p id="modal-cat" class="text-gold text-sm tracking-widest mb-2 uppercase">Категория</p>
+                <h3 id="modal-q" class="text-2xl mb-10 text-white font-bold leading-relaxed">Сұрақ жүктелуде...</h3>
+                <input type="text" id="game-answer" class="w-full bg-transparent border-b-2 border-gold text-center py-3 text-2xl outline-none mb-10 text-gold" placeholder="Жауабыңызды жазыңыз...">
+                <button onclick="checkGameAnswer()" class="btn-vintage w-full">Тексеру</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Аудио жүйесін реттеу
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            } else {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            }
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        // Мәліметтер
+        const questions = [
+            { id: 1, type: 'single', q: '«Алып қорғанның құлағаны» қандай тарихи оқиғаның метафоралық бейнесі?', options: ['Қытай қорғанының бұзылуы', 'Кеңестер Одағының (Империяның) ыдырауы', 'Екінші дүниежүзілік соғыстың аяқталуы', 'Қалалардың салынуы'], correct: 1 },
+            { id: 2, type: 'single', q: 'Автор «алты жасында» нені ұққанын айтады?', options: ['Ойынның қызығын', 'Ат төбеліндей халықтың алып сөз айта алатынын', 'Анасының мұңын', 'Сағаттардың жұмысын'], correct: 1 },
+            { id: 3, type: 'single', q: 'Өлеңдегі «Темір шымылдық» нені білдіреді?', options: ['Театр декорациясы', 'Мемлекеттік шекара', '«Темір перде» (Идеологиялық оқшаулану)', 'Құрыш зауыты'], correct: 2 },
+            { id: 4, type: 'single', q: '«Көзінің жасы сөйлеген түн» тіркесі кімге қатысты айтылған?', options: ['Тарихқа', 'Анаға', 'Болашақ ұлға', 'Империяға'], correct: 1 },
+            { id: 5, type: 'single', q: 'Автор тәуелсіздікті кімге дарытқанын айтады?', options: ['Достарына', 'Ұлдарына', 'Оқушыларына', 'Халқына'], correct: 1 },
+            { id: 6, type: 'multiple', q: 'Өлеңде «Алып» эпитеті қай сөздермен тіркесіп қолданылған?', options: ['Қорған', 'Тәждер', 'Мұхиттар', 'Қалам'], correct: [0, 1, 2] },
+            { id: 7, type: 'multiple', q: 'Лирикалық кейіпкердің анасы туралы қай ақпараттар шындық?', options: ['Орта мектепте тарих пәнінің мұғалімі', 'Ұлына бодандық жайлы айтпаған', 'Ұлына кездік ұстатқан', 'Ұлына Күннен жаралған Ұл туралы аңыз айтқан'], correct: [0, 1, 3] },
+            { id: 8, type: 'multiple', q: 'Тәуелсіздік алған сәттегі өзгерістер ретінде не сипатталды?', options: ['Алып тәждердің балқуы', 'Елтаңбаларға айналуы', 'Сағаттардың тоқтауы', 'Мұхиттардың кебуі'], correct: [0, 1, 2] },
+            { id: 9, type: 'multiple', q: 'Анасы не себепті «кісен, құлдық пен түрме» туралы айтпады?', options: ['Бодандық рухын сезбесін деді', 'Ерлікті үйреткісі келді', 'Тарихты білмеді', 'Баланың болашағынан Сөз күтті'], correct: [0, 1, 3] },
+            { id: 10, type: 'multiple', q: 'Өлеңдегі «Жас өмір» бейнесі нені меңзейді?', options: ['Жаңа туған баланы', 'Тәуелсіздік алған жаңа қоғамды', 'Кеңес үкіметін', 'Мектеп оқушыларын'], correct: [1] },
+            { id: 11, type: 'matching', q: 'Тіркестер мен олардың мағынасын сәйкестендіріңіз.', pairs: { 'Алып қорған': 'Империя', 'Күннен жаралған Ұл': 'Азаттық символы/Аңыз', 'Темір бұғау': 'Бодандық' } },
+            { id: 12, type: 'matching', q: 'Қимыл мен иесін сәйкестендіріңіз.', pairs: { 'Кемсеңдеу': 'Алып заңдар', 'Балқу': 'Алып тәждер', 'Түрілу': 'Темір шымылдық' } },
+            { id: 13, type: 'matching', q: 'Сөздердің мағыналық қарсылығын табыңыз.', pairs: { 'Ерлік': 'Ездік', 'Түрме': 'Тәуелсіздік', 'Шіру': 'Жаңару' } },
+            { id: 14, type: 'matching', q: 'Кейіпкер әрекетін сәйкестендіріңіз.', pairs: { 'Аңыз айту': 'Ана', 'Жолдарды сезу': 'Лирикалық кейіпкер', 'Ақтала бастау': 'Алып жүректер' } },
+            { id: 15, type: 'matching', q: 'Бейнелер мен сипаттар.', pairs: { 'Нәзік сезім': 'Алып ойлардың қорқынышы', 'Бір тамшы су': 'Мұхиттардың байланысы', 'Кездік': 'Ұстатпаған құрал' } },
+            { id: 16, type: 'fill', q: '«Тәуелсіздік – менің ____, ұлдарыма оны дарыттым».', correct: 'тегім' },
+            { id: 17, type: 'fill', q: '«Алып мүсіндер қирағанын көрдім, Сұлаған жаудай ____».', correct: 'жебеден' },
+            { id: 18, type: 'fill', q: '«Сол күні жаңа ____ айтып оралған».', correct: 'әнұран' },
+            { id: 19, type: 'fill', q: '«Алып саналар жиналарын көрдім, Тұрғызу үшін ____ ____!».', correct: 'жаңа әлем' },
+            { id: 20, type: 'fill', q: '«Сен түсін, ____, сонау бір қанды жыл кешір!».', correct: 'дәуір' }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let selectedOptions = [];
+
+        // Басқару
+        function showSection(name) {
+            document.getElementById('test-section').classList.add('hidden');
+            document.getElementById('game-section').classList.add('hidden');
+            document.getElementById(`${name}-section`).classList.remove('hidden');
+            if (name === 'test' && currentQuestionIdx === 0) startQuiz();
+            if (name === 'game') setupGame();
+        }
+
+        function startQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            document.getElementById('quiz-wrapper').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIdx];
+            const container = document.getElementById('quiz-content');
+            document.getElementById('quiz-progress').innerText = `${String(currentQuestionIdx + 1).padStart(2, '0')} / 20`;
+            
+            selectedOptions = [];
+            let html = `<h3 class="text-2xl mb-8 font-bold leading-tight border-l-4 border-gold pl-4">${q.q}</h3>`;
+
+            if (q.type === 'single' || q.type === 'multiple') {
+                html += `<div class="grid gap-3">`;
+                q.options.forEach((opt, idx) => {
+                    html += `
+                        <div onclick="selectOption(${idx})" id="opt-${idx}" class="option-card p-5 flex items-center">
+                            <span class="w-10 h-10 border border-gray-700 rounded-full flex items-center justify-center mr-5 text-gold font-mono">${String.fromCharCode(65 + idx)}</span>
+                            <span class="text-lg">${opt}</span>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            } else if (q.type === 'matching') {
+                const left = Object.keys(q.pairs);
+                const rightValues = Object.values(q.pairs).sort(() => Math.random() - 0.5);
+                html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-3">${left.map(l => `<div class="p-4 border border-gold/20 bg-gold/5 text-gray-300 rounded">${l}</div>`).join('')}</div>
+                    <div class="space-y-3">${left.map((_, i) => `
+                        <select id="match-${i}" class="w-full bg-black border border-gray-700 p-4 outline-none text-gold focus:border-gold rounded">
+                            <option value="">Таңдаңыз...</option>
+                            ${rightValues.map(v => `<option value="${v}">${v}</option>`).join('')}
+                        </select>
+                    `).join('')}</div>
+                </div>`;
+            } else if (q.type === 'fill') {
+                html += `<div class="py-10"><input type="text" id="fill-input" class="w-full bg-transparent border-b-2 border-gold text-3xl py-4 outline-none text-gold text-center" placeholder="..." autocomplete="off"></div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function selectOption(idx) {
+            const q = questions[currentQuestionIdx];
+            const el = document.getElementById(`opt-${idx}`);
+            
+            if (q.type === 'single') {
+                document.querySelectorAll('.option-card').forEach(o => o.classList.remove('selected'));
+                selectedOptions = [idx];
+                el.classList.add('selected');
+            } else {
+                if (selectedOptions.includes(idx)) {
+                    selectedOptions = selectedOptions.filter(i => i !== idx);
+                    el.classList.remove('selected');
+                } else {
+                    selectedOptions.push(idx);
+                    el.classList.add('selected');
+                }
+            }
+        }
+
+        function handleNext() {
+            const q = questions[currentQuestionIdx];
+            let isCorrect = false;
+
+            if (q.type === 'single') {
+                isCorrect = selectedOptions[0] === q.correct;
+            } else if (q.type === 'multiple') {
+                isCorrect = selectedOptions.length === q.correct.length && 
+                            selectedOptions.every(val => q.correct.includes(val));
+            } else if (q.type === 'matching') {
+                const answers = Array.from(document.querySelectorAll('[id^="match-"]')).map(s => s.value);
+                const correctValues = Object.values(q.pairs);
+                isCorrect = answers.every((val, i) => val === correctValues[i]);
+            } else if (q.type === 'fill') {
+                const val = document.getElementById('fill-input').value.trim().toLowerCase();
+                isCorrect = val === q.correct.toLowerCase();
+            }
+
+            // Кері байланыс
+            const container = document.getElementById('quiz-content');
+            if (isCorrect) {
+                score++;
+                playSound('correct');
+                container.classList.add('correct-ans');
+            } else {
+                playSound('incorrect');
+                container.classList.add('incorrect-ans');
+            }
+
+            setTimeout(() => {
+                container.classList.remove('correct-ans', 'incorrect-ans');
+                currentQuestionIdx++;
+                if (currentQuestionIdx < questions.length) {
+                    renderQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function showResults() {
+            document.getElementById('quiz-wrapper').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('score-display').innerText = `${score} / 20`;
+            
+            const msg = score >= 17 ? "Тамаша! Сіз Тәуелсіздік тарихы мен өлең рухын толық меңгергенсіз." : 
+                        score >= 12 ? "Жақсы нәтиже. Өлеңдегі терең мағыналарды түсінуге талпыныс бар." : 
+                        "Өлеңді қайта оқып, тарихи астарына тереңірек үңілуді ұсынамыз.";
+            document.getElementById('result-message').innerText = msg;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Ойын логикасы
+        const gameItems = [
+            { cat: 'Символдар', pts: 100, q: '«Темір бұғау» ненің символы?', a: 'бодандық' },
+            { cat: 'Символдар', pts: 200, q: 'Өлеңдегі «Алып қорған» қай елге/одаққа қатысты?', a: 'кеңес одағы' },
+            { cat: 'Символдар', pts: 300, q: '«Алып мүсіндер» неге сұлаған жаудай қирады?', a: 'жебеден' },
+            { cat: 'Символдар', pts: 400, q: '«Алып тәждер» неге айналды?', a: 'елтаңбаларға' },
+            { cat: 'Тарихи астар', pts: 100, q: 'Лирикалық кейіпкер неше жасында империяның құлағанын көрді?', a: 'алты' },
+            { cat: 'Тарихи астар', pts: 200, q: 'Болат пен тастың егілуі ненің белгісі?', a: 'жүйенің босауы' },
+            { cat: 'Тарихи астар', pts: 300, q: '«Уақыт жаңадан өлшенді» дегенді қалай түсінесіз?', a: 'жаңа дәуір' },
+            { cat: 'Тарихи астар', pts: 400, q: '«Алып саналар» не үшін жиналды?', a: 'жаңа әлем' },
+            { cat: 'Ана бейнесі', pts: 100, q: 'Анасы қай пәннің мұғалімі?', a: 'тарих' },
+            { cat: 'Ана бейнесі', pts: 200, q: 'Анасы баласына не ұстатқан?', a: 'қалам' },
+            { cat: 'Ана бейнесі', pts: 300, q: 'Анасы кім туралы аңыз айтты?', a: 'күннен жаралған ұл' },
+            { cat: 'Ана бейнесі', pts: 400, q: 'Анасы не себепті мұңды еді?', a: 'жесірлік' },
+            { cat: 'Тәуелсіздік', pts: 100, q: 'Автор үшін Тәуелсіздік – ол кім?', a: 'өзі' },
+            { cat: 'Тәуелсіздік', pts: 200, q: 'Тәуелсіздік автордың несі?', a: 'тегі' },
+            { cat: 'Тәуелсіздік', pts: 300, q: '«Жолдарды сезем жонарқамменен» дегендегі жолдар қайда бастайды?', a: 'мыңжылдықтарға' },
+            { cat: 'Тәуелсіздік', pts: 400, q: 'Ұлы қорғандардың күйреуін көрген не?', a: 'жүрек' }
+        ];
+
+        let activeItem = null;
+
+        function setupGame() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            gameItems.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'border border-gold/40 p-8 text-center cursor-pointer hover:bg-gold hover:text-black transition-all text-2xl font-bold bg-black/60 shadow-lg';
+                btn.innerText = item.pts;
+                btn.id = `game-tile-${idx}`;
+                btn.onclick = () => openGameModal(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openGameModal(idx) {
+            activeItem = gameItems[idx];
+            document.getElementById('modal-cat').innerText = activeItem.cat;
+            document.getElementById('modal-q').innerText = activeItem.q;
+            document.getElementById('game-answer').value = '';
+            document.getElementById('game-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('game-answer').focus(), 100);
+        }
+
+        function closeGameModal() {
+            document.getElementById('game-modal').classList.add('hidden');
+        }
+
+        function checkGameAnswer() {
+            const userVal = document.getElementById('game-answer').value.trim().toLowerCase();
+            const correctVal = activeItem.a.toLowerCase();
+            
+            if (userVal.includes(correctVal) || correctVal.includes(userVal)) {
+                playSound('correct');
+                const idx = gameItems.indexOf(activeItem);
+                const tile = document.getElementById(`game-tile-${idx}`);
+                tile.classList.add('opacity-20', 'pointer-events-none');
+                tile.innerText = '✓';
+                closeGameModal();
+            } else {
+                playSound('incorrect');
+                const input = document.getElementById('game-answer');
+                input.classList.add('text-red-500');
+                setTimeout(() => input.classList.remove('text-red-500'), 500);
+            }
+        }
+
+        // Init
+        window.onload = () => showSection('test');
+    </script>
+</body>
+</html>
